@@ -190,12 +190,17 @@ public class LeadsController : ControllerBase
 
 
     [HttpGet("{id}/comments")]
-    public async Task<IActionResult> GetComments(Guid id)
+    public async Task<IActionResult> GetComments(
+        Guid id,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        var result = await _sender.Send(new GetLeadCommentsQuery(id));
+        var paging = new PageQuery(page, pageSize);
+        var result = await _sender.Send(new GetLeadCommentsQuery(id, paging));
         return Ok(new HateoasResponse<object>
         {
-            Data = result,
+            Data = result.Items,
+            Meta = new PageMeta(result.Page, result.PageSize, result.TotalCount, result.TotalPages),
             Links =
             [
                 new($"/api/v1/leads/{id}", "lead", "GET"),

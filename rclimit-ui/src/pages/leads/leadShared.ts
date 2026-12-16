@@ -43,6 +43,7 @@ export interface LeadDetail {
   fieldSchema: ProductField[];
   configuredActions: ProductAction[];
   actionHistory: ActionRun[];
+  commentCount?: number;
 }
 
 export interface StaffUser {

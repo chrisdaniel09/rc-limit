@@ -17,6 +17,7 @@ public static class SystemModuleRegistration
 
         services.AddScoped<ISystemDbContext>(sp => sp.GetRequiredService<SystemDbContext>());
         services.AddSingleton<RCLimit.BuildingBlocks.Contracts.Auth.ITenantSessionPolicyProvider, TenantSessionPolicyProvider>();
+        services.AddSingleton<RCLimit.BuildingBlocks.Contracts.ITenantTimeZoneProvider, TenantTimeZoneProvider>();
         services.Configure<BrandingOptions>(configuration.GetSection(BrandingOptions.SectionName));
 
         services.AddMediatR(cfg =>

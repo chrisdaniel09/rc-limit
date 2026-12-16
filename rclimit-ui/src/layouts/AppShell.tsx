@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { EmsProfileProvider } from '@/contexts/EmsProfileContext';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useCommandK, useShortcuts } from '@/hooks/useShortcuts';
 import { ResponsiveDialog } from '@/components/ui/dialog';
@@ -63,6 +64,7 @@ export default function AppShell() {
   });
 
   return (
+    <EmsProfileProvider>
     <PageMetaProvider>
       <DocumentTitle />
       <a href="#main" className="sr-only z-tooltip rounded-md bg-surface px-3 py-2 focus:not-sr-only focus:fixed focus:left-2 focus:top-2">
@@ -95,5 +97,6 @@ export default function AppShell() {
         <p className="mt-3 text-caption text-muted-foreground">Shortcuts are off while you're typing in a field.</p>
       </ResponsiveDialog>
     </PageMetaProvider>
+    </EmsProfileProvider>
   );
 }

@@ -73,6 +73,11 @@ const router = createBrowserRouter([
       { path: 'loans/:id', element: <Lazy load={() => import('./pages/loans/LoanDetailPage')} />, ...h('Loan', [{ label: 'Loans', to: '/loans' }]) },
       { path: 'rc-limit-ledger', element: <Lazy load={() => import('./pages/loans/RcLimitLedgerPage')} />, ...h('RC limit ledger') },
       { path: 'partners', element: <Lazy load={() => import('./pages/partners/PartnersPage')} />, ...h('Partners') },
+      {
+        path: 'time-tracking',
+        element: <RequireRight right="timetracking.record"><Lazy load={() => import('./pages/ems/TimeTrackingPage')} /></RequireRight>,
+        ...h('Time tracking'),
+      },
       { path: 'profile', element: <Lazy load={() => import('./pages/profile/ProfilePage')} />, ...h('Profile') },
       {
         element: <SettingsLayout section="masters" />,
@@ -92,6 +97,8 @@ const router = createBrowserRouter([
         element: <SettingsLayout section="access" />,
         children: [
           { path: 'admin/users', element: <RequireRight right="users.manage"><Lazy load={() => import('./pages/admin/UsersPage')} /></RequireRight>, ...h('Users', ACCESS) },
+          { path: 'admin/employees', element: <RequireRight right="employees.manage"><Lazy load={() => import('./pages/ems/EmployeesPage')} /></RequireRight>, ...h('Employees', ACCESS) },
+          { path: 'admin/time-entries', element: <RequireRight right="timetracking.view_all"><Lazy load={() => import('./pages/ems/TimeEntriesAdminPage')} /></RequireRight>, ...h('Time entries', ACCESS) },
           { path: 'admin/roles', element: <RequireRight right="roles.manage"><Lazy load={() => import('./pages/admin/RolesPage')} /></RequireRight>, ...h('Roles', ACCESS) },
           { path: 'admin/rights', element: <RequireRight right="rights.manage"><Lazy load={() => import('./pages/admin/RightsPage')} /></RequireRight>, ...h('Rights', ACCESS) },
         ],

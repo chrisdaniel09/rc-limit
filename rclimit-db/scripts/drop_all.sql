@@ -1,4 +1,4 @@
--- Deletes every RCLimit object and all data in the connected database: the system, auth, accounting, loans, leads and partners
+-- Deletes every RCLimit object and all data in the connected database: the system, auth, accounting, loans, leads, partners and ems
 -- schemas, everything in public, and the migration history. The database itself is kept.
 -- THIS CANNOT BE UNDONE. Check which database you are connected to before running it.
 --
@@ -9,6 +9,7 @@
 
 BEGIN;
 
+DROP SCHEMA IF EXISTS ems CASCADE;
 DROP SCHEMA IF EXISTS leads CASCADE;
 DROP SCHEMA IF EXISTS loans CASCADE;
 DROP SCHEMA IF EXISTS partners CASCADE;

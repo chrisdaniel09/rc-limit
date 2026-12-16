@@ -27,6 +27,8 @@ PostgreSQL 13 or later (developed on 18). The schema follows the module boundari
 | `009_leads.sql` | Leads | product types, leads, action runs, check logs, lead-customer links, comments |
 | `010_app_role_grants.sql` | all | grants to `app_user`, only if that role exists |
 | `011_tenant_branding.sql` | System | tenant theme (`theme` JSONB) and sub-limit utilization thresholds on `tenant_settings` |
+| `012_tenant_timezone.sql` | System | per-tenant IANA `time_zone` on `tenant_settings` (default `Asia/Kolkata`) |
+| `013_ems.sql` | EMS | `ems` schema: employee-code sequences, employees, user-employee mappings, time entries, `app_user` grants |
 
 Loans tables are in the `loans` schema, as `docs/loan_lifecycle_file_revamp_specification.md` section 11 requires.
 Partners tables are in the `partners` schema. `public` holds only the migration history (`public.schema_migrations`).
@@ -63,7 +65,7 @@ To delete everything without rebuilding:
 psql -h localhost -U postgres -d rclimit -f scripts\drop_all.sql
 ```
 
-`drop_all.sql` removes the `system`, `auth`, `accounting`, `loans`, `leads` and `partners` schemas and recreates `public` empty,
+`drop_all.sql` removes the `system`, `auth`, `accounting`, `loans`, `leads`, `partners` and `ems` schemas and recreates `public` empty,
 which also clears the migration history. It keeps the database itself.
 
 ## Changing the schema

@@ -42,6 +42,25 @@ export async function searchStaff(term: string): Promise<ComboOption[]> {
     .map((u) => ({ value: u.userId, label: u.fullName, secondary: u.email }));
 }
 
+export interface EmployeeLookupHit {
+  employeeId: string;
+  employeeCode: string;
+  fullName: string;
+  designation?: string | null;
+}
+
+export async function searchEmployees(term: string): Promise<(ComboOption & { employee: EmployeeLookupHit })[]> {
+  const raw = await apiGet<Envelope<EmployeeLookupHit[]>>(
+    `/api/v1/ems/employees/lookup?q=${encodeURIComponent(term)}&limit=10`,
+  );
+  return unwrap(raw).map((e) => ({
+    value: e.employeeId,
+    label: `#${e.employeeCode} · ${e.fullName}`,
+    secondary: e.designation || undefined,
+    employee: e,
+  }));
+}
+
 export async function customerVehicles(customerId: string): Promise<ComboOption[]> {
   const raw = await apiGet<Envelope<{ vehicleId: string; registrationNumber: string; make?: string; model?: string }[]>>(
     `/api/v1/customers/${customerId}/vehicles`,

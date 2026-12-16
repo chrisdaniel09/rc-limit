@@ -17,6 +17,7 @@ public class TenantSettings
     // Utilization tone thresholds for sub-limit meters (§6.4). Null means 70 / 90.
     public int? SubLimitWarnPct { get; set; }
     public int? SubLimitDangerPct { get; set; }
+    public string TimeZone { get; set; } = "Asia/Kolkata";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public Tenant Tenant { get; set; } = null!;

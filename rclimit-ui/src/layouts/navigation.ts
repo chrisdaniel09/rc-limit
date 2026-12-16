@@ -1,5 +1,5 @@
 import {
-  ArrowRightLeft, BookOpenText, FileCheck2, Calculator, ClipboardList, FileText, Handshake, Inbox, KeyRound, Landmark, LayoutDashboard, ListTree,
+  ArrowRightLeft, BookOpenText, Calculator, ClipboardList, Clock, Clock4, FileCheck2, FileText, Handshake, IdCard, Inbox, KeyRound, Landmark, LayoutDashboard, ListTree,
   NotebookPen, Scale, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 
@@ -10,6 +10,7 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   right?: string;
+  requiresEmployee?: boolean;
   end?: boolean;
   // Keyboard "g" shortcut letter (§11.6).
   goKey?: string;
@@ -34,6 +35,7 @@ export const WORKSPACE: NavItem[] = [
   { to: '/loans', label: 'Loans', icon: FileText, goKey: 'o' },
   { to: '/rc-limit-ledger', label: 'RC limit ledger', icon: BookOpenText },
   { to: '/partners', label: 'Partners', icon: Handshake },
+  { to: '/time-tracking', label: 'Time tracking', icon: Clock, right: 'timetracking.record', requiresEmployee: true },
 ];
 
 export const GROUPS: NavGroup[] = [
@@ -66,11 +68,17 @@ export const GROUPS: NavGroup[] = [
     collapsible: true,
     items: [
       { to: '/admin/users', label: 'Users', icon: UserCog, right: 'users.manage' },
+      { to: '/admin/employees', label: 'Employees', icon: IdCard, right: 'employees.manage' },
+      { to: '/admin/time-entries', label: 'Time entries', icon: Clock4, right: 'timetracking.view_all' },
       { to: '/admin/roles', label: 'Roles', icon: ShieldCheck, right: 'roles.manage' },
       { to: '/admin/rights', label: 'Rights', icon: KeyRound, right: 'rights.manage' },
     ],
   },
 ];
+
+export function visibleWorkspace(hasRight: (right: string) => boolean, isEmployee: boolean): NavItem[] {
+  return WORKSPACE.filter((i) => (!i.right || hasRight(i.right)) && (!i.requiresEmployee || isEmployee));
+}
 
 export function visibleGroups(hasRight: (right: string) => boolean): NavGroup[] {
   return GROUPS.filter((g) => !g.hidden)

@@ -5,10 +5,11 @@ import { Dialog } from 'radix-ui';
 import { FilePlus2, FileText, Inbox, Keyboard, Loader2, Moon, Plus, Search, Sun, UserPlus, Users } from 'lucide-react';
 import { apiGet } from '@/api/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useEmsProfile } from '@/contexts/EmsProfileContext';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatINR, formatRegNo } from '@/lib/format';
 import { getStatus } from '@/lib/status';
-import { visibleGroups, WORKSPACE } from './navigation';
+import { visibleGroups, visibleWorkspace } from './navigation';
 
 // §11.6 Command palette: jump to pages, find records by key or name, run actions.
 
@@ -51,6 +52,7 @@ async function searchRecords(term: string): Promise<SearchHit[]> {
 export function CommandPalette({ open, onOpenChange, onShowShortcuts }: { open: boolean; onOpenChange: (open: boolean) => void; onShowShortcuts: () => void }) {
   const navigate = useNavigate();
   const { hasRight } = useAuth();
+  const { isEmployee } = useEmsProfile();
   const { resolvedMode, setColorMode } = useTheme();
   const [term, setTerm] = useState('');
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -89,7 +91,7 @@ export function CommandPalette({ open, onOpenChange, onShowShortcuts }: { open: 
     fn();
   };
 
-  const pages = [...WORKSPACE, ...visibleGroups(hasRight).flatMap((g) => g.items)];
+  const pages = [...visibleWorkspace(hasRight, isEmployee), ...visibleGroups(hasRight).flatMap((g) => g.items)];
   const groups = (['Loans', 'Customers', 'Leads'] as const).map((g) => ({ name: g, items: hits.filter((h) => h.group === g) })).filter((g) => g.items.length);
   const groupIcon = { Loans: FileText, Customers: Users, Leads: Inbox };
 

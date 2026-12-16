@@ -17,7 +17,7 @@ export interface StatusInfo {
 }
 
 // The same code can mean different things in different places (IN_PROGRESS is a lead stage and a check state).
-export type StatusDomain = 'loan' | 'lead' | 'check' | 'general';
+export type StatusDomain = 'loan' | 'lead' | 'check' | 'ems' | 'general';
 
 const s = (label: string, tone: Tone, icon: LucideIcon, attention?: boolean): StatusInfo => ({ label, tone, icon, attention });
 
@@ -76,15 +76,22 @@ const GENERAL: Record<string, StatusInfo> = {
   DEBIT: s('Debit', 'danger', ArrowUpRight),
 };
 
+const EMS: Record<string, StatusInfo> = {
+  OPEN: s('Open', 'progress', Clock),
+  CLOSED: s('Closed', 'success', CircleCheck),
+  AUTO_CLOSED: s('Auto-closed (needs review)', 'warning', TriangleAlert, true),
+};
+
 const BY_DOMAIN: Record<StatusDomain, Record<string, StatusInfo>> = {
   loan: LOAN,
   lead: LEAD,
   check: CHECK,
+  ems: EMS,
   general: GENERAL,
 };
 
 // Order of fallback when a code isn't in the requested domain.
-const FALLBACK: Record<string, StatusInfo>[] = [GENERAL, LOAN, LEAD, CHECK];
+const FALLBACK: Record<string, StatusInfo>[] = [GENERAL, LOAN, LEAD, CHECK, EMS];
 
 const warned = new Set<string>();
 

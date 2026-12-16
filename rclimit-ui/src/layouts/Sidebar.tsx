@@ -4,10 +4,11 @@ import { Dialog } from 'radix-ui';
 import { ChevronDown, ChevronsLeft, ChevronsRight, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useAuth } from '@/hooks/useAuth';
+import { useEmsProfile } from '@/contexts/EmsProfileContext';
 import { useTheme } from '@/theme/ThemeProvider';
 import { readPreference, writePreference } from '@/lib/theme';
 import { Tooltip } from '@/components/ui/tooltip';
-import { visibleGroups, WORKSPACE, type NavItem } from './navigation';
+import { visibleGroups, visibleWorkspace, type NavItem } from './navigation';
 
 // §7.1 Sidebar: full (240 px) from lg, icon rail (64 px) on tablet or when collapsed, drawer below md.
 
@@ -63,8 +64,10 @@ function NavEntry({ item, collapsed, onNavigate }: { item: NavItem; collapsed: b
 
 function NavContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const { hasRight } = useAuth();
+  const { isEmployee } = useEmsProfile();
   const location = useLocation();
   const [openGroups, setOpenGroups] = useState(readOpenGroups);
+  const workspace = visibleWorkspace(hasRight, isEmployee);
   const groups = visibleGroups(hasRight);
   const admin = groups.filter((g) => g.collapsible);
   const other = groups.filter((g) => !g.collapsible);
@@ -82,7 +85,7 @@ function NavContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
 
   return (
     <nav aria-label="Main" className={cn('flex-1 overflow-y-auto py-3', collapsed ? 'flex flex-col items-center gap-1 px-2' : 'space-y-0.5 px-3')}>
-      {WORKSPACE.map((item) => <NavEntry key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
+      {workspace.map((item) => <NavEntry key={item.to} item={item} collapsed={collapsed} onNavigate={onNavigate} />)}
       {other.map((group) => (
         <div key={group.id} className={cn(collapsed && 'flex flex-col items-center gap-1')}>
           {heading(group.label)}

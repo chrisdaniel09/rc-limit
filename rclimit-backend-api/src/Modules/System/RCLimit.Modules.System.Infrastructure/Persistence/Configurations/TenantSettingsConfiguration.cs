@@ -23,6 +23,7 @@ public class TenantSettingsConfiguration : IEntityTypeConfiguration<TenantSettin
         builder.Property(e => e.Theme).HasColumnName("theme").HasColumnType("jsonb");
         builder.Property(e => e.SubLimitWarnPct).HasColumnName("sub_limit_warn_pct");
         builder.Property(e => e.SubLimitDangerPct).HasColumnName("sub_limit_danger_pct");
+        builder.Property(e => e.TimeZone).HasColumnName("time_zone").HasMaxLength(64).HasDefaultValue("Asia/Kolkata").IsRequired();
         builder.Property(e => e.CreatedAt).HasColumnName("created_at");
     }
 }

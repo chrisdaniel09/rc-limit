@@ -42,7 +42,10 @@ INSERT INTO auth.rights (code, module, name, description) VALUES
     ('dashboard.my_leads',   'dashboard', 'Dashboard: My Leads',   'Show the logged-in user''s assigned leads widget'),
     ('users.manage',  'users',  'Manage Users',  'Assign and revoke user roles'),
     ('roles.manage',  'roles',  'Manage Roles',  'Create, edit, delete roles and assign rights'),
-    ('rights.manage', 'rights', 'Manage Rights', 'Manage the rights catalogue')
+    ('rights.manage', 'rights', 'Manage Rights', 'Manage the rights catalogue'),
+    ('employees.manage',      'ems', 'Manage Employees',        'View, create and edit employees; link and unlink users'),
+    ('timetracking.record',   'ems', 'Record Time Tracking',    'Clock in and out; view own time tracking history'),
+    ('timetracking.view_all', 'ems', 'View All Time Entries',   'View time entries for all employees')
 ON CONFLICT (code) DO NOTHING;
 
 -- 3. SuperAdmin role, holding every active right

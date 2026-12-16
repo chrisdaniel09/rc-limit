@@ -77,6 +77,39 @@ export function formatDateTime(d: DateInput): string {
   return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`;
 }
 
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getTimeFormatter(timeZone: string): Intl.DateTimeFormat {
+  let fmt = timeFormatters.get(timeZone);
+  if (!fmt) {
+    try {
+      fmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+    } catch {
+      fmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: TIME_ZONE });
+    }
+    timeFormatters.set(timeZone, fmt);
+  }
+  return fmt;
+}
+
+// 09:12 (24h, in tenant timezone or default Asia/Kolkata)
+export function formatTime(d: DateInput, timeZone: string = TIME_ZONE): string {
+  const date = toDate(d);
+  if (!date) return EMPTY;
+  return getTimeFormatter(timeZone).format(date);
+}
+
+// 2h 14m, 45m, <1m
+export function formatDuration(seconds: number | null | undefined): string {
+  if (seconds == null || Number.isNaN(seconds) || seconds < 0) return EMPTY;
+  const totalMinutes = Math.floor(seconds / 60);
+  if (totalMinutes < 1) return '<1m';
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hours === 0) return `${mins}m`;
+  return mins === 0 ? `${hours}h` : `${hours}h ${mins}m`;
+}
+
 // 3 h ago, yesterday. Pair with formatDateTime in a title attribute.
 export function formatRelative(d: DateInput, now: Date = new Date()): string {
   const date = toDate(d);

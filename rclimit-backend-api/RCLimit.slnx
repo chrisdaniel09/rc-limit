@@ -12,6 +12,12 @@
     <Project Path="src/Modules/Accounting/RCLimit.Modules.Accounting.Domain/RCLimit.Modules.Accounting.Domain.csproj" />
     <Project Path="src/Modules/Accounting/RCLimit.Modules.Accounting.Infrastructure/RCLimit.Modules.Accounting.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Ems/">
+    <Project Path="src/Modules/Ems/RCLimit.Modules.Ems.Application/RCLimit.Modules.Ems.Application.csproj" />
+    <Project Path="src/Modules/Ems/RCLimit.Modules.Ems.Contracts/RCLimit.Modules.Ems.Contracts.csproj" />
+    <Project Path="src/Modules/Ems/RCLimit.Modules.Ems.Domain/RCLimit.Modules.Ems.Domain.csproj" />
+    <Project Path="src/Modules/Ems/RCLimit.Modules.Ems.Infrastructure/RCLimit.Modules.Ems.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/RCLimit.Modules.Identity.Application/RCLimit.Modules.Identity.Application.csproj" />
     <Project Path="src/Modules/Identity/RCLimit.Modules.Identity.Contracts/RCLimit.Modules.Identity.Contracts.csproj" />
@@ -46,6 +52,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RCLimit.ArchitectureTests/RCLimit.ArchitectureTests.csproj" />
+    <Project Path="tests/RCLimit.Modules.Ems.UnitTests/RCLimit.Modules.Ems.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.Leads.UnitTests/RCLimit.Modules.Leads.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.Loans.UnitTests/RCLimit.Modules.Loans.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.System.UnitTests/RCLimit.Modules.System.UnitTests.csproj" />

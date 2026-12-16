@@ -14,6 +14,7 @@ using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.BuildingBlocks.Infrastructure.Middleware;
 using RCLimit.BuildingBlocks.Infrastructure.Stubs;
 using RCLimit.Modules.Accounting.Infrastructure;
+using RCLimit.Modules.Ems.Infrastructure;
 using RCLimit.Modules.Identity.Infrastructure;
 using RCLimit.Modules.Leads.Infrastructure;
 using RCLimit.Modules.Loans.Infrastructure;
@@ -45,6 +46,7 @@ try
     builder.Services.AddControllers()
         .AddApplicationPart(typeof(IdentityModuleRegistration).Assembly)
         .AddApplicationPart(typeof(AccountingModuleRegistration).Assembly)
+        .AddApplicationPart(typeof(EmsModuleRegistration).Assembly)
         .AddApplicationPart(typeof(LeadsModuleRegistration).Assembly)
         .AddApplicationPart(typeof(LoansModuleRegistration).Assembly)
         .AddApplicationPart(typeof(PartnersModuleRegistration).Assembly)
@@ -75,6 +77,7 @@ try
 
     builder.Services.AddIdentityModule(builder.Configuration);
     builder.Services.AddAccountingModule(builder.Configuration);
+    builder.Services.AddEmsModule(builder.Configuration);
     builder.Services.AddLeadsModule(builder.Configuration);
     builder.Services.AddLoansModule(builder.Configuration);
     builder.Services.AddPartnersModule(builder.Configuration);

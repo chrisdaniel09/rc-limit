@@ -14,6 +14,7 @@ This document describes how the backend is split into modules, what each module 
 | Partners | partners | `partners` | Referenced by id from Leads and Loans |
 | Loans | customers, customer sub-limits, vehicles, customer-vehicle ownership, lenders, bank pools, loans, disbursal line items, RC tracker, entity comments (customers and loans), dashboard summary, reference data | `loans` | Still one module; candidate for a later split. Every table maps to `loans` (checked by `LoansSchemaTests`) |
 | Leads | leads, lead check logs, lead-customer links, lead comments, lead dashboard | `leads` | Separated; extraction-ready |
+| Ems | employee-code sequences, employees, user-employee mappings, time entries | `ems` | Strict one-way dependency (`Ems -> Identity.Contracts` + `ITenantTimeZoneProvider`); single `/api/v1/ems/*` prefix; extraction-ready |
 
 Each module has four projects: `Domain`, `Contracts`, `Application` and `Infrastructure`. Only `Contracts` is visible to other modules.
 
@@ -55,7 +56,7 @@ Loans' dependency on Leads: `Leads.Contracts` only, for the customer-leads page.
 - `GetOpenVehicleCountsAsync`
 
 ### Identity (`IIdentityModuleApi`)
-- `GetUserByIdAsync`, `ValidateUserExistsAsync`
+- `GetUserByIdAsync`, `ValidateUserExistsAsync`, `ValidateUserInTenantAsync`, `GetUsersByIdsAsync`
 
 Contracts exchange DTOs only. No EF types or entities cross a module boundary.
 

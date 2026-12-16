@@ -4,7 +4,6 @@ import { ChevronDown, ClipboardCheck, Copy, Lock, MessageCircle, Phone, RotateCw
 import { apiPut } from '@/api/client';
 import { useAuth } from '@/hooks/useAuth';
 import { DETAIL_STALE_MS, useFetch } from '@/hooks/useFetch';
-import { useIsWide } from '@/hooks/useMediaQuery';
 import { ActionButton, BlockedReasons, resolveAction } from '@/components/ActionButton';
 import ActivityThread, { type ActivityEvent } from '@/components/ActivityThread';
 import StatusBadge from '@/components/StatusBadge';
@@ -23,6 +22,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { useRecordTitle } from '@/layouts/PageMeta';
 import { MetaSep, RecordHeader, StickyActionDock } from '@/layouts/templates';
 import { formatDate, formatDateTime, formatPhone, formatRelative, formatRegNo } from '@/lib/format';
+import { cn } from '@/lib/cn';
 import ConvertLeadDialog from './ConvertLeadDialog';
 import RecordResultSheet, { type ResultMode } from './RecordResultSheet';
 import { ACTION_LABELS, type ActionRun, type ProductType } from './productTypes';
@@ -32,7 +32,7 @@ import { SETTABLE_LEAD_STATUSES, sourceLabel, type LeadDetail, type StaffUser } 
 function StatusTile({ label, run, onChoose }: { label: string; run: ActionRun | undefined; onChoose: (mode: ResultMode) => void }) {
   const outcome = run?.status === 'FAILED' ? null : run?.response?.outcome ?? null;
   return (
-    <div className="flex min-w-60 snap-center flex-col justify-between gap-3 rounded-lg border bg-surface p-4 shadow-xs dark:shadow-none">
+    <div className="flex min-w-60 snap-center flex-col justify-between gap-3 rounded-lg border bg-surface p-4 shadow-xs md:min-w-0 dark:shadow-none">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-label text-muted-foreground">{label}</p>
@@ -66,13 +66,13 @@ function StatusTile({ label, run, onChoose }: { label: string; run: ActionRun | 
 export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId: string; embedded?: boolean; onChanged?: () => void }) {
   const { hasRight } = useAuth();
   const confirm = useConfirm();
-  const isWide = useIsWide();
   const { data: lead, links, actions, error, loading, refetch } = useFetch<LeadDetail>(`/api/v1/leads/${leadId}`, [leadId], { staleAfter: DETAIL_STALE_MS });
   const { data: users } = useFetch<StaffUser[]>('/api/v1/users/lookup');
   const { data: productTypes } = useFetch<ProductType[]>('/api/v1/lead-product-types');
   const [sheet, setSheet] = useState<{ actionCode: string; mode: ResultMode } | null>(null);
   const [convertOpen, setConvertOpen] = useState(false);
   const [saving, setSaving] = useState<null | 'assign' | 'status'>(null);
+  const [commentCountOverride, setCommentCountOverride] = useState<{ leadId: string; count: number } | null>(null);
 
   useRecordTitle(embedded ? null : lead?.applicantName);
 
@@ -249,8 +249,16 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
     </Card>
   );
 
+  const commentCount = commentCountOverride?.leadId === lead.leadId ? commentCountOverride.count : (lead.commentCount ?? 0);
+  const activityCount = events.length + commentCount;
+
   const activity = (
-    <ActivityThread commentsPath={`/api/v1/leads/${lead.leadId}/comments`} canComment={canEditRight} events={events} />
+    <ActivityThread
+      commentsPath={`/api/v1/leads/${lead.leadId}/comments`}
+      canComment={canEditRight}
+      events={events}
+      onTotalCommentsChange={(count) => setCommentCountOverride({ leadId: lead.leadId, count })}
+    />
   );
 
   const convertButton = lead.convertedCustomerId ? (
@@ -261,8 +269,13 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
     <ActionButton state={convertState} icon={UserCheck} onClick={() => setConvertOpen(true)}>Convert to customer</ActionButton>
   );
 
-  // Right rail for activity on wide full-page views; a tab otherwise (§10.4).
-  const showRail = !embedded && isWide;
+  const tileCount = lead.configuredActions.length + 1;
+  const tileGridCols =
+    embedded || tileCount <= 2
+      ? 'md:grid-cols-2'
+      : tileCount === 3
+        ? 'md:grid-cols-3'
+        : 'md:grid-cols-2 xl:grid-cols-4';
 
   return (
     <>
@@ -308,7 +321,7 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
       />
       <BlockedReasons states={[{ label: 'Convert to customer', state: convertState }]} />
 
-      <div className="-mx-4 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:px-0 xl:grid-cols-4">
+      <div className={cn('-mx-4 mb-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:px-0', tileGridCols)}>
         {lead.configuredActions.map((action) => (
           <StatusTile
             key={action.code}
@@ -317,29 +330,21 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
             onChoose={(mode) => setSheet({ actionCode: action.code, mode })}
           />
         ))}
-        <div className="flex min-w-60 snap-center flex-col justify-between gap-3 rounded-lg border bg-surface p-4 shadow-xs dark:shadow-none">
+        <div className="flex min-w-60 snap-center flex-col justify-between gap-3 rounded-lg border bg-surface p-4 shadow-xs md:min-w-0 dark:shadow-none">
           <p className="text-label text-muted-foreground">Lead status</p>
           <StatusBadge status={lead.leadStatus} domain="lead" />
           <p className="text-caption text-muted-foreground">{lead.assignedToUserName ? `Assigned to ${lead.assignedToUserName}` : 'Unassigned'}</p>
         </div>
       </div>
 
-      <div className={showRail ? 'grid grid-cols-[minmax(0,1fr)_360px] gap-6' : undefined}>
-        <Tabs
-          param={embedded ? null : 'tab'}
-          tabs={[
-            { value: 'overview', label: 'Overview', content: overview },
-            { value: 'checks', label: 'Checks', count: lead.actionHistory.length, content: checksHistory },
-            { value: 'activity', label: 'Activity', hidden: showRail, content: <Card>{activity}</Card> },
-          ]}
-        />
-        {showRail && (
-          <aside aria-label="Activity" className="sticky top-20 flex max-h-[calc(100dvh-7rem)] flex-col rounded-lg border bg-surface p-card">
-            <h2 className="mb-3 text-heading">Activity</h2>
-            {activity}
-          </aside>
-        )}
-      </div>
+      <Tabs
+        param={embedded ? null : 'tab'}
+        tabs={[
+          { value: 'overview', label: 'Overview', content: overview },
+          { value: 'checks', label: 'Checks', count: lead.actionHistory.length, content: checksHistory },
+          { value: 'activity', label: 'Activity', count: activityCount, content: <Card>{activity}</Card> },
+        ]}
+      />
 
       {!embedded && (
         <StickyActionDock>

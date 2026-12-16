@@ -1,14 +1,15 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using RCLimit.BuildingBlocks.Contracts;
+using RCLimit.BuildingBlocks.Domain.Paging;
 using RCLimit.Modules.Identity.Contracts;
 using RCLimit.Modules.Leads.Application.Abstractions;
 
 namespace RCLimit.Modules.Leads.Application.Comments;
 
-public record GetLeadCommentsQuery(Guid LeadId) : IRequest<List<LeadCommentDto>>;
+public record GetLeadCommentsQuery(Guid LeadId, PageQuery? Paging = null) : IRequest<PagedResult<LeadCommentDto>>;
 
-public class GetLeadCommentsQueryHandler : IRequestHandler<GetLeadCommentsQuery, List<LeadCommentDto>>
+public class GetLeadCommentsQueryHandler : IRequestHandler<GetLeadCommentsQuery, PagedResult<LeadCommentDto>>
 {
     private readonly ILeadsDbContext _db;
     private readonly ITenantContext _tenant;
@@ -21,12 +22,21 @@ public class GetLeadCommentsQueryHandler : IRequestHandler<GetLeadCommentsQuery,
         _identity = identity;
     }
 
-    public async Task<List<LeadCommentDto>> Handle(GetLeadCommentsQuery request, CancellationToken cancellationToken)
+    public async Task<PagedResult<LeadCommentDto>> Handle(GetLeadCommentsQuery request, CancellationToken cancellationToken)
     {
-        var comments = await _db.LeadComments
+        var paging = request.Paging ?? new PageQuery(1, 20);
+
+        var query = _db.LeadComments
             .AsNoTracking()
-            .Where(c => c.TenantId == _tenant.TenantId && c.LeadId == request.LeadId)
+            .Where(c => c.TenantId == _tenant.TenantId && c.LeadId == request.LeadId);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var comments = await query
             .OrderByDescending(c => c.CreatedAt)
+            .ThenByDescending(c => c.CommentId)
+            .Skip(paging.Skip)
+            .Take(paging.NormalizedPageSize)
             .ToListAsync(cancellationToken);
 
         var userIds = comments.Select(c => c.CreatedByUserId).Distinct().ToList();
@@ -39,12 +49,14 @@ public class GetLeadCommentsQueryHandler : IRequestHandler<GetLeadCommentsQuery,
                 userNames[userId] = user.FullName ?? user.Email ?? userId.ToString();
         }
 
-        return comments.Select(c => new LeadCommentDto(
+        var items = comments.Select(c => new LeadCommentDto(
             c.CommentId,
             c.CommentText,
             c.CreatedByUserId,
             userNames.TryGetValue(c.CreatedByUserId, out var userName) ? userName : null,
             c.CreatedAt
         )).ToList();
+
+        return new PagedResult<LeadCommentDto>(items, paging.NormalizedPage, paging.NormalizedPageSize, totalCount);
     }
 }

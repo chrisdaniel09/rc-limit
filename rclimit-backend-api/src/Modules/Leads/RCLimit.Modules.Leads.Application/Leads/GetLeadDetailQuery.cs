@@ -54,7 +54,8 @@ public record LeadDetailDto(
     Dictionary<string, JsonElement> ProductDetails,
     List<ProductFieldDefinition> FieldSchema,
     List<ActionDefinition> ConfiguredActions,
-    List<ActionExecutionDto> ActionHistory);
+    List<ActionExecutionDto> ActionHistory,
+    int CommentCount = 0);
 
 public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, LeadDetailDto>
 {
@@ -156,6 +157,10 @@ public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, Lea
                 a.ExecutionId, a.ActionCode, a.ActionOrder, a.Status, a.ResponsePayload, a.ErrorMessage, a.StartedAt, a.CompletedAt))
             .ToListAsync(cancellationToken);
 
+        var commentCount = await _db.LeadComments
+            .AsNoTracking()
+            .CountAsync(c => c.TenantId == _tenant.TenantId && c.LeadId == request.LeadId, cancellationToken);
+
         return new LeadDetailDto(
             lead.LeadId,
             lead.LeadSource,
@@ -185,6 +190,7 @@ public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, Lea
             lead.ProductDetails,
             productType?.FieldSchema ?? [],
             productType?.Actions ?? [],
-            actionHistory);
+            actionHistory,
+            commentCount);
     }
 }

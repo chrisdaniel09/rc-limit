@@ -13,5 +13,15 @@ public class RoleRightConfiguration : IEntityTypeConfiguration<RoleRight>
 
         builder.Property(rr => rr.RoleId).HasColumnName("role_id");
         builder.Property(rr => rr.RightId).HasColumnName("right_id");
+
+        builder.HasOne<Role>()
+            .WithMany(r => r.RoleRights)
+            .HasForeignKey(rr => rr.RoleId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<Right>()
+            .WithMany()
+            .HasForeignKey(rr => rr.RightId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

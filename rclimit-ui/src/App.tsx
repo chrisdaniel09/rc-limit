@@ -54,7 +54,7 @@ function RequireRight({ right, children }: { right: string | string[]; children:
   return <>{children}</>;
 }
 
-const MASTERS = [{ label: 'Administration' }, { label: 'Masters', to: '/lenders' }];
+const MASTERS = [{ label: 'Administration' }, { label: 'Masters' }];
 const ACCESS = [{ label: 'Administration' }, { label: 'Access control', to: '/admin/users' }];
 const ACCOUNTING = [{ label: 'Accounting' }];
 
@@ -83,15 +83,31 @@ const router = createBrowserRouter([
       {
         element: <SettingsLayout section="masters" />,
         children: [
-          { path: 'lenders', element: <Lazy load={() => import('./pages/lenders/LendersPage')} />, ...h('Lenders', MASTERS) },
-          { path: 'accounting/particular-types', element: <Lazy load={() => import('./pages/accounting/ParticularTypesPage')} />, ...h('Line item types', MASTERS) },
+          {
+            path: 'lenders',
+            element: <RequireRight right="masters.lenders.manage"><Lazy load={() => import('./pages/lenders/LendersPage')} /></RequireRight>,
+            ...h('Lenders', MASTERS),
+          },
+          {
+            path: 'accounting/particular-types',
+            element: <RequireRight right="masters.particular_types.manage"><Lazy load={() => import('./pages/accounting/ParticularTypesPage')} /></RequireRight>,
+            ...h('Line item types', MASTERS),
+          },
           {
             path: 'lead-product-types',
             element: <RequireRight right="leads.product_types.manage"><Lazy load={() => import('./pages/leads/ProductTypesPage')} /></RequireRight>,
             ...h('Financial requirements', MASTERS),
           },
-          { path: 'masters/document-statuses', element: <Lazy load={() => import('./pages/masters/DocumentStatusesPage')} />, ...h('Document statuses', MASTERS) },
-          { path: 'masters/disbursed-to-options', element: <Lazy load={() => import('./pages/masters/DisbursedToOptionsPage')} />, ...h('Disbursed-to options', MASTERS) },
+          {
+            path: 'masters/document-statuses',
+            element: <RequireRight right="masters.document_statuses.manage"><Lazy load={() => import('./pages/masters/DocumentStatusesPage')} /></RequireRight>,
+            ...h('Document statuses', MASTERS),
+          },
+          {
+            path: 'masters/disbursed-to-options',
+            element: <RequireRight right="masters.disbursed_to_options.manage"><Lazy load={() => import('./pages/masters/DisbursedToOptionsPage')} /></RequireRight>,
+            ...h('Disbursed-to options', MASTERS),
+          },
           {
             path: 'masters/import-export',
             element: <RequireRight right={['leads.import', 'leads.export']}><Lazy load={() => import('./pages/masters/ImportExportPage')} /></RequireRight>,

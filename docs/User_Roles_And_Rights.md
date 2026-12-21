@@ -16,6 +16,7 @@ Rights follow a `module.action` code pattern:
 - **customers**: `customers.view`, `customers.create`, `customers.edit`, `customers.delete`
 - **partners**: `partners.view`, `partners.create`, `partners.edit`, `partners.delete`
 - **leads**: `leads.view`, `leads.create`, `leads.edit`, `leads.delete`, `leads.import`, `leads.export`, `leads.product_types.manage`
+- **masters**: `masters.lenders.manage`, `masters.particular_types.manage`, `masters.document_statuses.manage`, `masters.disbursed_to_options.manage`
 - **accounting**: `accounting.view`, `accounting.create`, `accounting.edit`, `accounting.delete`
 - **users**: `users.manage` (assign/remove roles)
 - **roles**: `roles.manage` (create, edit, delete roles and assign rights)

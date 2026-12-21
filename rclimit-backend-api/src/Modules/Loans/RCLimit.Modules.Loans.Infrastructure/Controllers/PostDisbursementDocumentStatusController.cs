@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RCLimit.BuildingBlocks.Contracts.Hateoas;
+using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.Modules.Loans.Application.DocumentStatuses;
 
 namespace RCLimit.Modules.Loans.Infrastructure.Controllers;
@@ -27,6 +28,7 @@ public class PostDisbursementDocumentStatusController(ISender sender) : Controll
     }
 
     [HttpPost]
+    [HasRight("masters.document_statuses.manage")]
     public async Task<IActionResult> Create([FromBody] CreateDocumentStatusRequest request)
     {
         var result = await sender.Send(new CreateDocumentStatusCommand(
@@ -43,6 +45,7 @@ public class PostDisbursementDocumentStatusController(ISender sender) : Controll
     }
 
     [HttpPut("{id:guid}")]
+    [HasRight("masters.document_statuses.manage")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateDocumentStatusRequest request)
     {
         var result = await sender.Send(new UpdateDocumentStatusCommand(

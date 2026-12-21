@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RCLimit.BuildingBlocks.Contracts.Hateoas;
+using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.Modules.Loans.Application.Lenders;
 
 namespace RCLimit.Modules.Loans.Infrastructure.Controllers;
@@ -34,6 +35,7 @@ public class LendersController : ControllerBase
     }
 
     [HttpPost]
+    [HasRight("masters.lenders.manage")]
     public async Task<IActionResult> Create([FromBody] CreateLenderCommand command)
     {
         var id = await _sender.Send(command);

@@ -32,6 +32,8 @@ INSERT INTO auth.rights (code, module, name, description) VALUES
     ('leads.create',     'leads',      'Create Leads',      'Create new lead records'),
     ('leads.edit',       'leads',      'Edit Leads',        'Edit existing lead records'),
     ('leads.delete',     'leads',      'Delete Leads',      'Delete lead records'),
+    ('leads.import',     'leads',      'Import Leads',      'Bulk import leads from Excel spreadsheets'),
+    ('leads.export',     'leads',      'Export Leads',      'Export leads data to Excel spreadsheets'),
     ('leads.product_types.manage', 'leads', 'Manage Lead Product Types', 'Create and edit financial requirements, their fields and their actions'),
     ('accounting.view',   'accounting', 'View Accounting',   'View accounting records and reports'),
     ('accounting.create', 'accounting', 'Create Accounting', 'Create accounting entries'),

@@ -65,6 +65,7 @@ public class GetLeadConversionPreviewQueryHandler : IRequestHandler<GetLeadConve
     {
         var lead = await _db.Leads
             .AsNoTracking()
+            .Include(l => l.VehicleDetail)
             .FirstOrDefaultAsync(l => l.LeadId == request.LeadId && l.TenantId == _tenant.TenantId, cancellationToken)
             ?? throw new NotFoundException("Lead", request.LeadId);
 

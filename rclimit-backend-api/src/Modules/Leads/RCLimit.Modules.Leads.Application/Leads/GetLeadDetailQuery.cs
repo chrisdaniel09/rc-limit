@@ -55,7 +55,8 @@ public record LeadDetailDto(
     List<ProductFieldDefinition> FieldSchema,
     List<ActionDefinition> ConfiguredActions,
     List<ActionExecutionDto> ActionHistory,
-    int CommentCount = 0);
+    int CommentCount = 0,
+    LeadVehicleDetailDto? VehicleDetail = null);
 
 public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, LeadDetailDto>
 {
@@ -78,7 +79,10 @@ public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, Lea
 
     public async Task<LeadDetailDto> Handle(GetLeadDetailQuery request, CancellationToken cancellationToken)
     {
-        var lead = await _db.Leads.FindAsync(new object[] { request.LeadId }, cancellationToken)
+        var lead = await _db.Leads
+            .AsNoTracking()
+            .Include(l => l.VehicleDetail)
+            .FirstOrDefaultAsync(l => l.LeadId == request.LeadId, cancellationToken)
             ?? throw new NotFoundException("Lead", request.LeadId);
 
         if (lead.TenantId != _tenant.TenantId)
@@ -161,6 +165,17 @@ public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, Lea
             .AsNoTracking()
             .CountAsync(c => c.TenantId == _tenant.TenantId && c.LeadId == request.LeadId, cancellationToken);
 
+        var vehicleDetail = lead.VehicleDetail is null
+            ? null
+            : new LeadVehicleDetailDto(
+                lead.VehicleDetail.VehicleClass,
+                lead.VehicleDetail.FinancerName,
+                lead.VehicleDetail.VehicleMakerName,
+                lead.VehicleDetail.VehicleModelName,
+                lead.VehicleDetail.VehiclePurchasedOn,
+                lead.VehicleDetail.YearOfManufacture,
+                lead.VehicleDetail.InsuranceUpto);
+
         return new LeadDetailDto(
             lead.LeadId,
             lead.LeadSource,
@@ -191,6 +206,7 @@ public class GetLeadDetailQueryHandler : IRequestHandler<GetLeadDetailQuery, Lea
             productType?.FieldSchema ?? [],
             productType?.Actions ?? [],
             actionHistory,
-            commentCount);
+            commentCount,
+            vehicleDetail);
     }
 }

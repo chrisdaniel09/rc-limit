@@ -34,6 +34,8 @@ interface ListStateOptions<F extends Record<string, string>> {
   defaultSortBy: string;
   defaultSortDir: SortDir;
   initialFilters: F;
+  /** Filter keys representing a top-level view scope (preserved on clearFilters and excluded from isFiltered). */
+  scopeKeys?: readonly (keyof F)[];
 }
 
 /**
@@ -47,6 +49,7 @@ export function useListState<F extends Record<string, string>>({
   defaultSortBy,
   defaultSortDir,
   initialFilters,
+  scopeKeys,
 }: ListStateOptions<F>) {
   const [params, setParams] = useSearchParams();
   const [defaultSize, setDefaultSize] = useState(() => readPageSize(storageKey));
@@ -59,6 +62,7 @@ export function useListState<F extends Record<string, string>>({
   const search = params.get('q') ?? '';
 
   const filterKeys = useMemo(() => Object.keys(initialFilters), [initialFilters]);
+  const scopeSet = useMemo(() => new Set<string>((scopeKeys ?? []) as string[]), [scopeKeys]);
   const filters = useMemo(() => {
     const next = { ...initialFilters };
     for (const key of filterKeys) {
@@ -110,12 +114,14 @@ export function useListState<F extends Record<string, string>>({
 
   const clearFilters = useCallback(() => {
     const changes: Record<string, null> = { q: null };
-    for (const key of filterKeys) changes[key] = null;
+    for (const key of filterKeys) {
+      if (!scopeSet.has(key)) changes[key] = null;
+    }
     if (searchTimer.current) clearTimeout(searchTimer.current);
     searchTimer.current = null;
     setSearchInputState('');
     update(changes);
-  }, [filterKeys, update]);
+  }, [filterKeys, scopeSet, update]);
 
   const updateSort = useCallback((key: string) => {
     if (key === sortBy) update({ sort: key, dir: sortDir === 'asc' ? 'desc' : 'asc' });
@@ -130,7 +136,7 @@ export function useListState<F extends Record<string, string>>({
     update({ size: null });
   }, [storageKey, update]);
 
-  const activeFilterCount = filterKeys.filter((k) => filters[k] !== initialFilters[k]).length;
+  const activeFilterCount = filterKeys.filter((k) => !scopeSet.has(k) && filters[k] !== initialFilters[k]).length;
   const isFiltered = activeFilterCount > 0 || search !== '';
 
   const query = buildQuery({ page, pageSize, sortBy, sortDir, search, ...filters });

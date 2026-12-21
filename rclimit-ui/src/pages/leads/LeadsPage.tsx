@@ -37,7 +37,7 @@ import {
 } from './leadShared';
 
 const INITIAL_FILTERS = {
-  assignedToMe: '',
+  assignedToMe: 'true',
   leadStatus: '',
   productTypeCode: '',
   leadSource: '',
@@ -47,13 +47,21 @@ const INITIAL_FILTERS = {
   createdTo: '',
 };
 
+const SCOPE_KEYS = ['assignedToMe'] as const;
+
 // §10.3 Leads list; split view on by default at ≥ 1280 px (§15-8).
 export default function LeadsPage() {
   const navigate = useNavigate();
   const { hasRight } = useAuth();
   const canEdit = hasRight('leads.edit');
   const canImport = hasRight('leads.import');
-  const list = useListState({ storageKey: 'leads.pageSize', defaultSortBy: 'createdAt', defaultSortDir: 'desc', initialFilters: INITIAL_FILTERS });
+  const list = useListState({
+    storageKey: 'leads.pageSize',
+    defaultSortBy: 'createdAt',
+    defaultSortDir: 'desc',
+    initialFilters: INITIAL_FILTERS,
+    scopeKeys: SCOPE_KEYS,
+  });
   const { data, meta, loading, error, refetch } = useFetch<LeadListItem[]>(`/api/v1/leads?${list.query}`, [], { staleAfter: LIST_STALE_MS });
   const { data: users } = useFetch<StaffUser[]>('/api/v1/users/lookup');
   const { data: productTypes } = useFetch<ProductType[]>('/api/v1/lead-product-types');
@@ -73,7 +81,7 @@ export default function LeadsPage() {
     }
     // Dashboard link: /leads?scope=mine.
     if (searchParams.get('scope') === 'mine') {
-      setSearchParams((p) => { const n = new URLSearchParams(p); n.delete('scope'); n.set('assignedToMe', 'true'); return n; }, { replace: true });
+      setSearchParams((p) => { const n = new URLSearchParams(p); n.delete('scope'); n.delete('assignedToMe'); return n; }, { replace: true });
     }
   }, [searchParams, setSearchParams]);
 
@@ -203,8 +211,8 @@ export default function LeadsPage() {
     <Segmented
       aria-label="Which leads"
       value={scope}
-      onValueChange={(v) => list.updateFilter('assignedToMe', v === 'mine' ? 'true' : '')}
-      options={[{ value: 'all', label: 'All' }, { value: 'mine', label: 'Assigned to me' }]}
+      onValueChange={(v) => (v === 'mine' ? list.setFilters({ assignedToMe: 'true', assignedTo: '' }) : list.updateFilter('assignedToMe', 'false'))}
+      options={[{ value: 'mine', label: 'Assigned to me' }, { value: 'all', label: 'All' }]}
     />
   );
 
@@ -216,7 +224,11 @@ export default function LeadsPage() {
         searchPlaceholder="Search applicant, phone, reg no, financer, vehicle…"
         filters={filters}
         values={list.filters}
-        onChange={(c) => list.setFilters(c as Partial<typeof INITIAL_FILTERS>)}
+        onChange={(c) => {
+          const next = { ...(c as Partial<typeof INITIAL_FILTERS>) };
+          if (next.assignedTo) next.assignedToMe = 'false';
+          list.setFilters(next);
+        }}
         onClearAll={list.clearFilters}
         resultCount={meta?.totalCount}
         resultLabel="leads"
@@ -225,11 +237,15 @@ export default function LeadsPage() {
             storageKey="leads"
             defaults={[
               { id: 'my-open', name: 'My open leads', filters: { assignedToMe: 'true', leadStatus: 'NEW,IN_PROGRESS,QUALIFIED' } },
-              { id: 'unassigned', name: 'Unassigned', filters: { assignedTo: UNASSIGNED } },
-              { id: 'insurance-expiring', name: 'Insurance expiring soon', sort: 'insuranceUpto', dir: 'asc', filters: { insuranceExpiry: 'EXPIRING_30' } },
+              { id: 'unassigned', name: 'Unassigned', filters: { assignedToMe: 'false', assignedTo: UNASSIGNED } },
+              { id: 'insurance-expiring', name: 'Insurance expiring soon', sort: 'insuranceUpto', dir: 'asc', filters: { assignedToMe: 'false', insuranceExpiry: 'EXPIRING_30' } },
             ]}
             current={{ q: list.search, sort: list.sortBy, dir: list.sortDir, filters: list.filters }}
-            onApply={(v) => list.applyView({ q: v.q, sort: v.sort, dir: v.dir, filters: v.filters as Partial<typeof INITIAL_FILTERS> })}
+            onApply={(v) => {
+              const viewFilters = { ...(v.filters as Partial<typeof INITIAL_FILTERS>) };
+              if (viewFilters.assignedToMe === '') viewFilters.assignedToMe = 'false';
+              list.applyView({ q: v.q, sort: v.sort, dir: v.dir, filters: viewFilters });
+            }}
           />
         )}
       />

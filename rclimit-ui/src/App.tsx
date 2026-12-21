@@ -47,9 +47,10 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 // Missing right → a 403 page that names it, instead of a silent redirect (§10.16).
-function RequireRight({ right, children }: { right: string; children: ReactNode }) {
+function RequireRight({ right, children }: { right: string | string[]; children: ReactNode }) {
   const { hasRight } = useAuth();
-  if (!hasRight(right)) return <ForbiddenPage right={right} />;
+  const allowed = Array.isArray(right) ? right.some((r) => hasRight(r)) : hasRight(right);
+  if (!allowed) return <ForbiddenPage right={right} />;
   return <>{children}</>;
 }
 
@@ -91,6 +92,11 @@ const router = createBrowserRouter([
           },
           { path: 'masters/document-statuses', element: <Lazy load={() => import('./pages/masters/DocumentStatusesPage')} />, ...h('Document statuses', MASTERS) },
           { path: 'masters/disbursed-to-options', element: <Lazy load={() => import('./pages/masters/DisbursedToOptionsPage')} />, ...h('Disbursed-to options', MASTERS) },
+          {
+            path: 'masters/import-export',
+            element: <RequireRight right={['leads.import', 'leads.export']}><Lazy load={() => import('./pages/masters/ImportExportPage')} /></RequireRight>,
+            ...h('Import / Export', MASTERS),
+          },
         ],
       },
       {

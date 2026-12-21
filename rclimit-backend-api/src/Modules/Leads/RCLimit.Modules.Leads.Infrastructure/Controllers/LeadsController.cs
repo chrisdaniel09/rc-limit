@@ -1,12 +1,15 @@
 using System.Text.Json;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RCLimit.BuildingBlocks.Contracts.Hateoas;
+using RCLimit.BuildingBlocks.Domain.Exceptions;
 using RCLimit.BuildingBlocks.Domain.Paging;
 using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.Modules.Leads.Application.Actions;
 using RCLimit.Modules.Leads.Application.Comments;
+using RCLimit.Modules.Leads.Application.Import;
 using RCLimit.Modules.Leads.Application.Leads;
 
 namespace RCLimit.Modules.Leads.Infrastructure.Controllers;
@@ -32,6 +35,7 @@ public class LeadsController : ControllerBase
         [FromQuery] string? assignedTo = null,
         [FromQuery] DateOnly? createdFrom = null,
         [FromQuery] DateOnly? createdTo = null,
+        [FromQuery] string? insuranceExpiry = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = PageQuery.DefaultPageSize,
         [FromQuery] string? sortBy = null,
@@ -40,7 +44,7 @@ public class LeadsController : ControllerBase
     {
         var paging = new PageQuery(page, pageSize, sortBy, sortDir, search);
         static string[] Set(string? csv) => (csv ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var filter = new LeadListFilter(assignedToMe, Set(leadStatus), productTypeCode, Set(leadSource), assignedTo, createdFrom, createdTo);
+        var filter = new LeadListFilter(assignedToMe, Set(leadStatus), productTypeCode, Set(leadSource), assignedTo, createdFrom, createdTo, insuranceExpiry);
         var result = await _sender.Send(new GetLeadsQuery(filter, paging));
         return Ok(new HateoasResponse<object>
         {
@@ -219,6 +223,103 @@ public class LeadsController : ControllerBase
             Data = new { message = "Comment added successfully" },
             Links = [new($"/api/v1/leads/{id}/comments", "list", "GET")]
         });
+    }
+
+    [HttpGet("import/template")]
+    [HasRight("leads.import")]
+    public async Task<IActionResult> DownloadImportTemplate([FromQuery] string? productTypeCode = null)
+    {
+        var result = await _sender.Send(new GetLeadsImportTemplateQuery(productTypeCode));
+        return File(
+            result.Content,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            result.FileName);
+    }
+
+    [HttpPost("import/preview")]
+    [HasRight("leads.import")]
+    [RequestSizeLimit(20_971_520)]
+    public async Task<IActionResult> PreviewImport(
+        IFormFile? file,
+        [FromForm] string? productTypeCode = null)
+    {
+        ValidateUploadedExcel(file);
+        await using var stream = file!.OpenReadStream();
+        var result = await _sender.Send(new PreviewLeadsImportCommand(stream, productTypeCode));
+        return Ok(new HateoasResponse<object>
+        {
+            Data = result,
+            Links =
+            [
+                new("/api/v1/leads/import", "commit", "POST"),
+                new("/api/v1/leads", "list", "GET"),
+            ]
+        });
+    }
+
+    [HttpPost("import")]
+    [HasRight("leads.import")]
+    [RequestSizeLimit(20_971_520)]
+    public async Task<IActionResult> CommitImport(
+        IFormFile? file,
+        [FromForm] string? productTypeCode = null,
+        [FromForm] string? leadSource = null,
+        [FromForm] string? duplicateStrategy = null,
+        [FromForm] string? allocationMapJson = null)
+    {
+        ValidateUploadedExcel(file);
+
+        Dictionary<string, Guid?>? allocationMap = null;
+        if (!string.IsNullOrWhiteSpace(allocationMapJson))
+        {
+            try
+            {
+                var rawMap = JsonSerializer.Deserialize<Dictionary<string, string?>>(allocationMapJson);
+                if (rawMap is not null)
+                {
+                    allocationMap = new Dictionary<string, Guid?>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var (key, rawId) in rawMap)
+                    {
+                        if (string.IsNullOrWhiteSpace(rawId))
+                        {
+                            allocationMap[key] = null;
+                        }
+                        else if (Guid.TryParse(rawId, out var parsedId))
+                        {
+                            allocationMap[key] = parsedId;
+                        }
+                        else
+                        {
+                            throw new ValidationException($"Invalid user id '{rawId}' for allocation '{key}'.", "INVALID_ALLOCATION_MAP");
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                throw new ValidationException("allocationMapJson must be a valid JSON object.", "INVALID_ALLOCATION_MAP");
+            }
+        }
+
+        await using var stream = file!.OpenReadStream();
+        var result = await _sender.Send(new CommitLeadsImportCommand(
+            stream, productTypeCode, leadSource, duplicateStrategy, allocationMap));
+
+        return Ok(new HateoasResponse<object>
+        {
+            Data = result,
+            Links = [new("/api/v1/leads", "list", "GET")]
+        });
+    }
+
+    private static void ValidateUploadedExcel(IFormFile? file)
+    {
+        if (file is null || file.Length == 0)
+            throw new ValidationException("Please upload a non-empty .xlsx file.", "FILE_REQUIRED");
+
+        var ext = Path.GetExtension(file.FileName);
+        if (!string.Equals(ext, ".xlsx", StringComparison.OrdinalIgnoreCase))
+            throw new ValidationException("Only .xlsx Excel files are supported.", "INVALID_FILE_TYPE");
     }
 }
 

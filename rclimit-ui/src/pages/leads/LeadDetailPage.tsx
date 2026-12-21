@@ -26,7 +26,7 @@ import { cn } from '@/lib/cn';
 import ConvertLeadDialog from './ConvertLeadDialog';
 import RecordResultSheet, { type ResultMode } from './RecordResultSheet';
 import { ACTION_LABELS, type ActionRun, type ProductType } from './productTypes';
-import { SETTABLE_LEAD_STATUSES, sourceLabel, type LeadDetail, type StaffUser } from './leadShared';
+import { SETTABLE_LEAD_STATUSES, getInsuranceExpiryAlert, sourceLabel, type LeadDetail, type StaffUser } from './leadShared';
 
 // §8.20 StatusTile: neutral surface; only the badge carries tone. Split button "Record result ▾".
 function StatusTile({ label, run, onChoose }: { label: string; run: ActionRun | undefined; onChoose: (mode: ResultMode) => void }) {
@@ -164,6 +164,8 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
 
   const userOptions = (users ?? []).map((u) => ({ value: u.userId, label: u.fullName || u.email || u.userId, secondary: u.email ?? undefined }));
   const phone = lead.contactPhone ?? lead.whatsappPhoneNumber;
+  const insuranceAlert = getInsuranceExpiryAlert(lead.vehicleDetail?.insuranceUpto);
+  const showInsuranceAlert = !lead.isLocked && lead.leadStatus !== 'REJECTED' && insuranceAlert?.tone != null;
 
   const overview = (
     <div className="space-y-4">
@@ -215,6 +217,48 @@ export function LeadDetailView({ leadId, embedded = false, onChanged }: { leadId
           ]}
         />
       </Card>
+      {lead.vehicleDetail && (
+        <Card title="Vehicle & finance details">
+          <div className="space-y-4">
+            {showInsuranceAlert && insuranceAlert && (
+              <Alert
+                tone={insuranceAlert.tone!}
+                title={
+                  insuranceAlert.daysRemaining < 0
+                    ? `Insurance expired ${Math.abs(insuranceAlert.daysRemaining)} ${Math.abs(insuranceAlert.daysRemaining) === 1 ? 'day' : 'days'} ago`
+                    : insuranceAlert.daysRemaining === 0
+                      ? 'Insurance expires today'
+                      : `Insurance expires in ${insuranceAlert.daysRemaining} ${insuranceAlert.daysRemaining === 1 ? 'day' : 'days'}`
+                }
+              >
+                Insurance valid upto {formatDate(lead.vehicleDetail.insuranceUpto)}. Follow up with the owner for renewal or refinance.
+              </Alert>
+            )}
+            <DescriptionList
+              columns={4}
+              items={[
+                { label: 'Vehicle class', value: lead.vehicleDetail.vehicleClass ?? <Empty /> },
+                { label: 'Financer name', value: lead.vehicleDetail.financerName ?? <Empty /> },
+                { label: 'Vehicle maker', value: lead.vehicleDetail.vehicleMakerName ?? <Empty /> },
+                { label: 'Vehicle model', value: lead.vehicleDetail.vehicleModelName ?? <Empty /> },
+                { label: 'Purchased on', value: lead.vehicleDetail.vehiclePurchasedOn ? <span className="num">{formatDate(lead.vehicleDetail.vehiclePurchasedOn)}</span> : <Empty /> },
+                { label: 'YOM', value: lead.vehicleDetail.yearOfManufacture != null ? <span className="num">{lead.vehicleDetail.yearOfManufacture}</span> : <Empty /> },
+                {
+                  label: 'Insurance upto',
+                  value: lead.vehicleDetail.insuranceUpto ? (
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span className="num">{formatDate(lead.vehicleDetail.insuranceUpto)}</span>
+                      {insuranceAlert?.tone && insuranceAlert.label && (
+                        <Badge text={insuranceAlert.label} variant={insuranceAlert.tone} />
+                      )}
+                    </span>
+                  ) : <Empty />,
+                },
+              ]}
+            />
+          </div>
+        </Card>
+      )}
     </div>
   );
 

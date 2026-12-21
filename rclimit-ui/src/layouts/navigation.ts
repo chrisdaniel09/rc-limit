@@ -1,5 +1,5 @@
 import {
-  ArrowRightLeft, BookOpenText, Calculator, ClipboardList, Clock, Clock4, FileCheck2, FileText, Handshake, IdCard, Inbox, KeyRound, Landmark, LayoutDashboard, ListTree,
+  ArrowRightLeft, ArrowUpDown, BookOpenText, Calculator, ClipboardList, Clock, Clock4, FileCheck2, FileText, Handshake, IdCard, Inbox, KeyRound, Landmark, LayoutDashboard, ListTree,
   NotebookPen, Scale, ShieldCheck, UserCog, Users, Workflow, type LucideIcon,
 } from 'lucide-react';
 
@@ -9,7 +9,8 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  right?: string;
+  // Single right or array of rights (array = visible if the user has at least one).
+  right?: string | string[];
   requiresEmployee?: boolean;
   end?: boolean;
   // Keyboard "g" shortcut letter (§11.6).
@@ -60,6 +61,7 @@ export const GROUPS: NavGroup[] = [
       { to: '/lead-product-types', label: 'Financial requirements', icon: ClipboardList, right: 'leads.product_types.manage' },
       { to: '/masters/document-statuses', label: 'Document statuses', icon: FileCheck2 },
       { to: '/masters/disbursed-to-options', label: 'Disbursed-to options', icon: ArrowRightLeft },
+      { to: '/masters/import-export', label: 'Import / Export', icon: ArrowUpDown, right: ['leads.import', 'leads.export'] },
     ],
   },
   {
@@ -76,12 +78,17 @@ export const GROUPS: NavGroup[] = [
   },
 ];
 
+function allowsRight(hasRight: (right: string) => boolean, right?: string | string[]): boolean {
+  if (!right) return true;
+  return Array.isArray(right) ? right.some((r) => hasRight(r)) : hasRight(right);
+}
+
 export function visibleWorkspace(hasRight: (right: string) => boolean, isEmployee: boolean): NavItem[] {
-  return WORKSPACE.filter((i) => (!i.right || hasRight(i.right)) && (!i.requiresEmployee || isEmployee));
+  return WORKSPACE.filter((i) => allowsRight(hasRight, i.right) && (!i.requiresEmployee || isEmployee));
 }
 
 export function visibleGroups(hasRight: (right: string) => boolean): NavGroup[] {
   return GROUPS.filter((g) => !g.hidden)
-    .map((g) => ({ ...g, items: g.items.filter((i) => !i.right || hasRight(i.right)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => allowsRight(hasRight, i.right)) }))
     .filter((g) => g.items.length > 0);
 }

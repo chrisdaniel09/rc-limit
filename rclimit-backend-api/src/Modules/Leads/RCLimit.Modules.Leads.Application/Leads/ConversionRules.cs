@@ -56,6 +56,13 @@ public static class LeadVehicleDetails
             }
         }
 
+        if (lead.VehicleDetail is { } vd)
+        {
+            make ??= vd.VehicleMakerName;
+            model ??= vd.VehicleModelName;
+            year ??= vd.YearOfManufacture;
+        }
+
         if (string.IsNullOrWhiteSpace(registration))
             return null;
 

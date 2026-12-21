@@ -32,4 +32,5 @@ public class Lead
     public DateTime? ConvertedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
+    public LeadVehicleDetail? VehicleDetail { get; set; }
 }

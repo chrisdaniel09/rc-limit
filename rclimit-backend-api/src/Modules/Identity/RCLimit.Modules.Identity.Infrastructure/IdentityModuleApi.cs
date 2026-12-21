@@ -49,4 +49,16 @@ public class IdentityModuleApi : IIdentityModuleApi
             .Select(u => new UserSummaryDto(u.UserId, u.FullName, u.Email))
             .ToDictionaryAsync(u => u.UserId, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<UserSummaryDto>> GetTenantUsersAsync(
+        Guid tenantId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _db.Users
+            .AsNoTracking()
+            .Where(u => u.TenantId == tenantId && u.IsActive)
+            .OrderBy(u => u.FullName)
+            .Select(u => new UserSummaryDto(u.UserId, u.FullName, u.Email))
+            .ToListAsync(cancellationToken);
+    }
 }

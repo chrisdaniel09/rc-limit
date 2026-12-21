@@ -8,4 +8,5 @@ public interface IIdentityModuleApi
     Task<bool> ValidateUserExistsAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<bool> ValidateUserInTenantAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default);
     Task<IReadOnlyDictionary<Guid, UserSummaryDto>> GetUsersByIdsAsync(Guid tenantId, IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserSummaryDto>> GetTenantUsersAsync(Guid tenantId, CancellationToken cancellationToken = default);
 }

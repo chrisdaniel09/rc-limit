@@ -18,12 +18,28 @@ export function NotFoundPage() {
   );
 }
 
-export function ForbiddenPage({ right }: { right: string }) {
+export function ForbiddenPage({ right }: { right: string | string[] }) {
+  const rights = Array.isArray(right) ? right : [right];
   return (
     <EmptyState
       variant="no-access"
       title="You don't have access to this page"
-      description={<>Ask an admin for the <span className="id-mono text-foreground">{right}</span> right.</>}
+      description={
+        rights.length === 1 ? (
+          <>Ask an admin for the <span className="id-mono text-foreground">{rights[0]}</span> right.</>
+        ) : (
+          <>
+            Ask an admin for one of:{' '}
+            {rights.map((r, idx) => (
+              <span key={r}>
+                {idx > 0 && ' or '}
+                <span className="id-mono text-foreground">{r}</span>
+              </span>
+            ))}
+            .
+          </>
+        )
+      }
       action={<Button variant="outline" asChild><Link to="/">Go to dashboard</Link></Button>}
       className="py-20"
     />

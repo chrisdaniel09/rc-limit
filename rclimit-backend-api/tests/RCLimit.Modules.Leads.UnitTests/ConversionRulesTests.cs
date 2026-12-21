@@ -58,6 +58,26 @@ public class ConversionRulesTests
     }
 
     [Fact]
+    public void From_falls_back_to_lead_vehicle_detail_when_product_details_lack_make_model_year()
+    {
+        var lead = LeadWith(("registration_number", "GJ16AV3155"));
+        lead.VehicleDetail = new LeadVehicleDetail
+        {
+            VehicleMakerName = "MARUTI SUZUKI INDIA LTD",
+            VehicleModelName = "EECO CARGO CNG",
+            YearOfManufacture = 2021,
+        };
+
+        var details = LeadVehicleDetails.From(lead, VehicleProduct());
+
+        Assert.NotNull(details);
+        Assert.Equal("GJ16AV3155", details.RegistrationNumber);
+        Assert.Equal("MARUTI SUZUKI INDIA LTD", details.Make);
+        Assert.Equal("EECO CARGO CNG", details.Model);
+        Assert.Equal(2021, details.YearOfMfg);
+    }
+
+    [Fact]
     public void OverwriteFields_needs_no_decisions_when_there_are_no_conflicts()
     {
         var result = ConflictDecisions.OverwriteFields([], null);

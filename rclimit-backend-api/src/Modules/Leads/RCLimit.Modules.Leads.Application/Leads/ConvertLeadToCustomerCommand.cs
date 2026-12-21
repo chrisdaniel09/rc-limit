@@ -43,7 +43,9 @@ public class ConvertLeadToCustomerCommandHandler : IRequestHandler<ConvertLeadTo
 
     public async Task<Guid> Handle(ConvertLeadToCustomerCommand request, CancellationToken cancellationToken)
     {
-        var lead = await _db.Leads.FindAsync(new object[] { request.LeadId }, cancellationToken)
+        var lead = await _db.Leads
+            .Include(l => l.VehicleDetail)
+            .FirstOrDefaultAsync(l => l.LeadId == request.LeadId, cancellationToken)
             ?? throw new NotFoundException("Lead", request.LeadId);
 
         if (lead.TenantId != _tenant.TenantId)

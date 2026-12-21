@@ -53,6 +53,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/RCLimit.ArchitectureTests/RCLimit.ArchitectureTests.csproj" />
     <Project Path="tests/RCLimit.Modules.Ems.UnitTests/RCLimit.Modules.Ems.UnitTests.csproj" />
+    <Project Path="tests/RCLimit.Modules.Identity.UnitTests/RCLimit.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.Leads.UnitTests/RCLimit.Modules.Leads.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.Loans.UnitTests/RCLimit.Modules.Loans.UnitTests.csproj" />
     <Project Path="tests/RCLimit.Modules.System.UnitTests/RCLimit.Modules.System.UnitTests.csproj" />

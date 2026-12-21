@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RCLimit.BuildingBlocks.Contracts.Hateoas;
+using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.Modules.Loans.Application.DisbursalLineItems;
 
 namespace RCLimit.Modules.Loans.Infrastructure.Controllers;
@@ -28,6 +29,7 @@ public class ParticularTypesController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
+    [HasRight("masters.particular_types.manage")]
     public async Task<IActionResult> Create([FromBody] CreateParticularTypeRequest request)
     {
         var result = await sender.Send(new CreateParticularTypeCommand(
@@ -44,6 +46,7 @@ public class ParticularTypesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [HasRight("masters.particular_types.manage")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateParticularTypeRequest request)
     {
         var result = await sender.Send(new UpdateParticularTypeCommand(

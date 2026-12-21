@@ -29,6 +29,8 @@ PostgreSQL 13 or later (developed on 18). The schema follows the module boundari
 | `011_tenant_branding.sql` | System | tenant theme (`theme` JSONB) and sub-limit utilization thresholds on `tenant_settings` |
 | `012_tenant_timezone.sql` | System | per-tenant IANA `time_zone` on `tenant_settings` (default `Asia/Kolkata`) |
 | `013_ems.sql` | EMS | `ems` schema: employee-code sequences, employees, user-employee mappings, time entries, `app_user` grants |
+| `014_leads_vehicle_details_and_import_rights.sql` | Leads / Identity | `leads.lead_vehicle_details` table and `leads.import` / `leads.export` rights |
+| `015_masters_rights.sql` | Identity | `masters` module rights (`masters.lenders.manage`, `masters.particular_types.manage`, `masters.document_statuses.manage`, `masters.disbursed_to_options.manage`) |
 
 Loans tables are in the `loans` schema, as `docs/loan_lifecycle_file_revamp_specification.md` section 11 requires.
 Partners tables are in the `partners` schema. `public` holds only the migration history (`public.schema_migrations`).

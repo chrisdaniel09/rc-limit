@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RCLimit.BuildingBlocks.Contracts.Hateoas;
+using RCLimit.BuildingBlocks.Infrastructure.Authorization;
 using RCLimit.Modules.Loans.Application.LenderDisbursedToOptions;
 
 namespace RCLimit.Modules.Loans.Infrastructure.Controllers;
@@ -27,6 +28,7 @@ public class LenderDisbursedToOptionsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
+    [HasRight("masters.disbursed_to_options.manage")]
     public async Task<IActionResult> Create([FromBody] CreateLenderDisbursedToOptionRequest request)
     {
         var result = await sender.Send(new CreateLenderDisbursedToOptionCommand(
